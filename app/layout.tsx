@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { NETWORK_NAME, NETWORK_TAGLINE } from "@/lib/brand";
 import { getMetadataBase } from "@/lib/site-url";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Toaster richColors position="top-right" />
           </I18nProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   );
