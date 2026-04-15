@@ -45,6 +45,7 @@ const eventSchema = new Schema<IEvent>(
 
 eventSchema.index({ authorId: 1 });
 eventSchema.index({ status: 1, startDate: -1 });
+eventSchema.index({ status: 1, deletedAt: 1, endDate: 1, startDate: 1 });
 
 const Event: Model<IEvent> = mongoose.models.Event || mongoose.model<IEvent>("Event", eventSchema);
 export default Event;

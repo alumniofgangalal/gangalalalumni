@@ -28,6 +28,7 @@ const auditLogSchema = new Schema<IAuditLog>(
 );
 
 auditLogSchema.index({ adminId: 1, timestamp: -1 });
+auditLogSchema.index({ timestamp: -1 });
 auditLogSchema.index({ targetUserId: 1 });
 auditLogSchema.index({ action: 1, timestamp: -1 });
 

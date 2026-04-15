@@ -43,6 +43,7 @@ const articleSchema = new Schema<IArticle>(
 
 articleSchema.index({ authorId: 1 });
 articleSchema.index({ status: 1, createdAt: -1 });
+articleSchema.index({ status: 1, deletedAt: 1, createdAt: -1 });
 articleSchema.index({ tags: 1 });
 articleSchema.index({ title: "text", excerpt: "text" });
 

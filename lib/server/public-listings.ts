@@ -3,8 +3,23 @@ import Article from "@/lib/models/Article";
 import Event from "@/lib/models/Event";
 import Job from "@/lib/models/Job";
 import User from "@/lib/models/User";
+import { unstable_cache } from "next/cache";
 import { escapeRegex } from "@/lib/utils";
 import { purgeExpiredEvents } from "@/lib/server/purge-expired-events";
+
+const getCachedActivePublishedJobsCount = unstable_cache(
+  async () => {
+    await connectDB();
+    const now = new Date();
+    return Job.countDocuments({
+      status: "published",
+      deletedAt: null,
+      $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
+    });
+  },
+  ["active-published-jobs-count"],
+  { revalidate: 60 }
+);
 
 export async function getArticlesListing(input: {
   page?: number;
@@ -100,13 +115,7 @@ export async function getJobsListing(input: {
 
 /** Published jobs still open for applications (not past `expiresAt` when set). */
 export async function countActivePublishedJobs(): Promise<number> {
-  await connectDB();
-  const now = new Date();
-  return Job.countDocuments({
-    status: "published",
-    deletedAt: null,
-    $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }],
-  });
+  return getCachedActivePublishedJobsCount();
 }
 
 export async function getEventsListing(input: { page?: number; limit?: number; q?: string | null }) {

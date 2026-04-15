@@ -4,6 +4,18 @@ import { forbidden, serverError, tooManyRequests } from "@/lib/errors";
 import connectDB from "@/lib/db";
 import Contact, { CONTACT_PENDING_STATUS_VALUES } from "@/lib/models/Contact";
 import { applyRateLimit, adminLimiter } from "@/lib/ratelimit";
+import { unstable_cache } from "next/cache";
+
+const getCachedPendingContactsCount = unstable_cache(
+  async () => {
+    await connectDB();
+    return Contact.countDocuments({
+      status: { $in: [...CONTACT_PENDING_STATUS_VALUES] },
+    });
+  },
+  ["admin-contacts-pending-count"],
+  { revalidate: 15 }
+);
 
 export async function GET() {
   try {
@@ -13,10 +25,7 @@ export async function GET() {
     const limited = await applyRateLimit(adminLimiter, session.user!.id!);
     if (limited) return tooManyRequests();
 
-    await connectDB();
-    const pending = await Contact.countDocuments({
-      status: { $in: [...CONTACT_PENDING_STATUS_VALUES] },
-    });
+    const pending = await getCachedPendingContactsCount();
 
     return NextResponse.json({ success: true, data: { pending } });
   } catch {

@@ -55,6 +55,8 @@ const jobSchema = new Schema<IJob>(
 
 jobSchema.index({ authorId: 1 });
 jobSchema.index({ status: 1, createdAt: -1 });
+jobSchema.index({ status: 1, deletedAt: 1, expiresAt: 1, createdAt: -1 });
+jobSchema.index({ status: 1, deletedAt: 1, type: 1, createdAt: -1 });
 
 /** Next.js dev can keep a stale compiled model; drop so schema changes (e.g. applyUrl) take effect. */
 if (process.env.NODE_ENV === "development" && mongoose.models.Job) {
