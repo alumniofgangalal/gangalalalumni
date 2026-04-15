@@ -24,7 +24,7 @@ export default function ContactPage() {
               </div>
               <div className="min-w-0">
                 <p className="font-medium text-foreground"><I18nText id="public.email" fallback="Email" /></p>
-                <p className="mt-0.5 text-muted-foreground">gangalalalumni@school.edu.np</p>
+                <p className="mt-0.5 text-muted-foreground">Alumniofgangalal@gmail.com</p>
               </div>
             </div>
             <div className="flex gap-3">
@@ -33,7 +33,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="font-medium text-foreground"><I18nText id="public.phone" fallback="Phone" /></p>
-                <p className="mt-0.5 text-muted-foreground">+977 01-XXXXXXX</p>
+                <p className="mt-0.5 text-muted-foreground">+977 9856066277</p>
               </div>
             </div>
             <div className="flex gap-3">
@@ -42,7 +42,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <p className="font-medium text-foreground"><I18nText id="public.address" fallback="Address" /></p>
-                <p className="mt-0.5 text-muted-foreground">Kathmandu, Nepal</p>
+                <p className="mt-0.5 text-muted-foreground">Chapakot Syangja, Nepal</p>
               </div>
             </div>
           </div>
