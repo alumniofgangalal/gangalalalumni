@@ -11,15 +11,29 @@ export const writeLimiter = new Ratelimit({
 
 export const aiLimiter = new Ratelimit({
   redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(20, "1 h"),
+  limiter: Ratelimit.slidingWindow(60, "1 h"),
   prefix: "alumni:ai",
   ephemeralCache: new Map(),
 });
 
 export const guestAiLimiter = new Ratelimit({
   redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(5, "1 h"),
+  limiter: Ratelimit.slidingWindow(15, "1 h"),
   prefix: "alumni:guest-ai",
+  ephemeralCache: new Map(),
+});
+
+export const aiBurstLimiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(10, "1 m"),
+  prefix: "alumni:ai-burst",
+  ephemeralCache: new Map(),
+});
+
+export const guestAiBurstLimiter = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.slidingWindow(4, "1 m"),
+  prefix: "alumni:guest-ai-burst",
   ephemeralCache: new Map(),
 });
 
@@ -55,4 +69,15 @@ export async function applyRateLimit(
   } catch {
     return null; // Fail open if Redis is down
   }
+}
+
+export async function applyRateLimits(
+  limiters: RateLimiter[],
+  identifier: string
+): Promise<Response | null> {
+  for (const limiter of limiters) {
+    const blocked = await applyRateLimit(limiter, identifier);
+    if (blocked) return blocked;
+  }
+  return null;
 }

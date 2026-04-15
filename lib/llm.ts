@@ -57,7 +57,7 @@ export async function generateChatReply(params: {
     },
     body: JSON.stringify({
       model: getChatModelName(),
-      temperature: 0.2,
+      temperature: 0,
       max_tokens: params.maxOutputTokens ?? 900,
       messages: [
         { role: "system", content: params.system },

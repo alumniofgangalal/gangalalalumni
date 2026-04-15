@@ -1,11 +1,19 @@
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
-import { applyRateLimit, aiLimiter, guestAiLimiter } from "@/lib/ratelimit";
-import { tooManyRequests, serverError, badRequest } from "@/lib/errors";
+import { applyRateLimits, aiBurstLimiter, aiLimiter, guestAiBurstLimiter, guestAiLimiter } from "@/lib/ratelimit";
+import { serverError, badRequest } from "@/lib/errors";
 import { embedText, generateChatReply, getChatModelName } from "@/lib/llm";
 import { vectorSearch, buildRagContext, RAG_SYSTEM_PROMPT } from "@/lib/rag";
 import {
+  fetchAboutUsContext,
   fetchNoticesContext,
+  buildLatestOverviewReply,
+  buildMembershipOnboardingReply,
+  buildMemberProfessionReply,
+  fetchPrivateFaqContext,
+  isLatestOverviewIntent,
+  isMembershipOnboardingIntent,
+  isMemberProfessionIntent,
   searchMembersStructured,
   searchJobsStructured,
 } from "@/lib/chat-context";
@@ -21,9 +29,11 @@ export async function POST(req: NextRequest) {
 
     const session = await auth();
     const identifier = session?.user?.id ?? getClientIp(req);
-    const limiter = session?.user ? aiLimiter : guestAiLimiter;
-    const limited = await applyRateLimit(limiter, identifier);
-    if (limited) return tooManyRequests();
+    const limited = await applyRateLimits(
+      session?.user ? [aiBurstLimiter, aiLimiter] : [guestAiBurstLimiter, guestAiLimiter],
+      identifier
+    );
+    if (limited) return limited;
 
     const body = await req.json();
     const rawMessage = body.message as string;
@@ -33,7 +43,8 @@ export async function POST(req: NextRequest) {
     const history = (body.history ?? []) as { role: string; content: string }[];
 
     const acl = session?.user?.status === "approved" ? "member" : "public";
-    const questionHash = hashContent(`${acl}:${message}`);
+    const normalizedMessage = message.toLowerCase().replace(/\s+/g, " ").trim();
+    const questionHash = hashContent(`${acl}:${normalizedMessage}`);
     const cacheKey = `ai:chat:${questionHash}`;
     const cached = await getCached<string>(cacheKey);
     if (cached) {
@@ -48,17 +59,72 @@ export async function POST(req: NextRequest) {
       return new Response(cached, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
     }
 
+    if (isLatestOverviewIntent(message)) {
+      const directReply = await buildLatestOverviewReply(acl);
+      const responseTimeMs = Date.now() - start;
+      await setCached(cacheKey, directReply, 3600).catch(() => {});
+      await connectDB();
+      await AIUsageLog.create({
+        userId: session?.user?.id,
+        questionHash,
+        aiModel: `${modelName}:deterministic`,
+        responseTimeMs,
+        fromCache: false,
+      }).catch(() => {});
+      return new Response(directReply, {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+
+    if (isMembershipOnboardingIntent(message)) {
+      const directReply = buildMembershipOnboardingReply();
+      const responseTimeMs = Date.now() - start;
+      await setCached(cacheKey, directReply, 3600).catch(() => {});
+      await connectDB();
+      await AIUsageLog.create({
+        userId: session?.user?.id,
+        questionHash,
+        aiModel: `${modelName}:deterministic-onboarding`,
+        responseTimeMs,
+        fromCache: false,
+      }).catch(() => {});
+      return new Response(directReply, {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+
+    if (isMemberProfessionIntent(message)) {
+      const directReply = await buildMemberProfessionReply(message, 10);
+      const responseTimeMs = Date.now() - start;
+      await setCached(cacheKey, directReply, 1800).catch(() => {});
+      await connectDB();
+      await AIUsageLog.create({
+        userId: session?.user?.id,
+        questionHash,
+        aiModel: `${modelName}:deterministic-members`,
+        responseTimeMs,
+        fromCache: false,
+      }).catch(() => {});
+      return new Response(directReply, {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+
     const queryEmbedding = await embedText(message, "RETRIEVAL_QUERY");
 
-    const [vectorResults, noticesCtx, memberCtx, jobsCtx] = await Promise.all([
+    const [vectorResults, noticesCtx, memberCtx, jobsCtx, aboutCtx, faqCtx] = await Promise.all([
       vectorSearch(queryEmbedding, acl, 14),
       fetchNoticesContext(),
       searchMembersStructured(message, 12),
       searchJobsStructured(message, 10),
+      fetchAboutUsContext(),
+      fetchPrivateFaqContext(acl),
     ]);
 
     const ragBlock = buildRagContext(vectorResults);
     const sections: string[] = [`## Semantic search (articles, events, jobs${acl === "member" ? ", member profiles" : ""})\n${ragBlock}`];
+    if (faqCtx) sections.push(`## ${faqCtx}`);
+    if (aboutCtx) sections.push(`## ${aboutCtx}`);
     if (noticesCtx) sections.push(`## ${noticesCtx}`);
     if (memberCtx) sections.push(`## ${memberCtx}`);
     if (jobsCtx) sections.push(`## ${jobsCtx}`);
