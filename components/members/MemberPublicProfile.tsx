@@ -95,9 +95,26 @@ export function MemberPublicProfile({
   isLoggedIn: boolean;
 }) {
   const p = member.profile;
-  const imgLarge = member.image
-    ? buildCloudinaryUrl(member.image, { width: 256, height: 256, crop: "fill", gravity: "face" })
+  const profileAvatarSize = 128;
+  const imgLarge1x = member.image
+    ? buildCloudinaryUrl(member.image, {
+        width: profileAvatarSize,
+        height: profileAvatarSize,
+        crop: "fill",
+        gravity: "face",
+        quality: "auto:good",
+      })
     : "";
+  const imgLarge2x = member.image
+    ? buildCloudinaryUrl(member.image, {
+        width: profileAvatarSize * 2,
+        height: profileAvatarSize * 2,
+        crop: "fill",
+        gravity: "face",
+        quality: "auto:good",
+      })
+    : "";
+  const imgLargeSrcSet = imgLarge1x && imgLarge2x ? `${imgLarge1x} 1x, ${imgLarge2x} 2x` : undefined;
   const mailHref = `mailto:${member.email}?subject=${encodeURIComponent(`Alumni network — message for ${member.name}`)}`;
 
   const locationLine = [p.city, p.country].filter(Boolean).join(", ");
@@ -133,7 +150,7 @@ export function MemberPublicProfile({
               )}
             >
               <Avatar className="size-24 border-2 border-border/60 sm:size-28 md:size-32">
-                <AvatarImage src={imgLarge || member.image || ""} alt="" className="object-cover" />
+                <AvatarImage src={imgLarge1x || member.image || ""} srcSet={imgLargeSrcSet} alt="" className="object-cover" />
                 <AvatarFallback className="text-2xl font-semibold text-muted-foreground sm:text-3xl">
                   {member.name.charAt(0)}
                 </AvatarFallback>

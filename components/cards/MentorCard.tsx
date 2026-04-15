@@ -40,10 +40,26 @@ export function MentorCard({
   compact = false,
 }: MentorCardProps) {
   const [bioExpanded, setBioExpanded] = useState(false);
-  const avatarPx = compact ? 48 : 56;
-  const imgSrc = image
-    ? buildCloudinaryUrl(image, { width: avatarPx, height: avatarPx, crop: "fill", gravity: "face" })
+  const avatarSize = compact ? 40 : 56;
+  const imgSrc1x = image
+    ? buildCloudinaryUrl(image, {
+        width: avatarSize,
+        height: avatarSize,
+        crop: "fill",
+        gravity: "face",
+        quality: "auto:good",
+      })
     : "";
+  const imgSrc2x = image
+    ? buildCloudinaryUrl(image, {
+        width: avatarSize * 2,
+        height: avatarSize * 2,
+        crop: "fill",
+        gravity: "face",
+        quality: "auto:good",
+      })
+    : "";
+  const imgSrcSet = imgSrc1x && imgSrc2x ? `${imgSrc1x} 1x, ${imgSrc2x} 2x` : undefined;
   const mailHref = `mailto:${email}?subject=${encodeURIComponent(`Mentorship inquiry – ${name}`)}`;
   const bio = mentorshipBio?.trim() ?? "";
   const bioNeedsToggle = bio.length > BIO_COLLAPSE_CHARS;
@@ -68,7 +84,7 @@ export function MentorCard({
             compact ? "size-10" : "size-12 sm:size-14"
           )}
         >
-          <AvatarImage src={imgSrc || image || ""} alt="" />
+          <AvatarImage src={imgSrc1x || image || ""} srcSet={imgSrcSet} alt="" />
           <AvatarFallback
             className={cn(
               "bg-muted text-sm font-semibold text-muted-foreground",
