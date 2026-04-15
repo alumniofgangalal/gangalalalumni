@@ -1,4 +1,5 @@
 export const locales = ["ne", "en"] as const;
+export const localeStorageKey = "ui-locale";
 
 export type Locale = (typeof locales)[number];
 

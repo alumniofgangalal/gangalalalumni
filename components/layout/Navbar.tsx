@@ -49,7 +49,7 @@ function JobsCountBadge({ count }: { count: number }) {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeJobsCount, setActiveJobsCount] = useState<number | null>(null);
@@ -127,7 +127,9 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <LanguageToggle />
           <ThemeToggle />
-          {session?.user ? (
+          {status === "loading" ? (
+            <div className="size-9 animate-pulse rounded-full border-2 border-border bg-muted/70" aria-hidden />
+          ) : session?.user ? (
             <DropdownMenu>
               <DropdownMenuTrigger className="relative size-9 rounded-full overflow-hidden border-2 border-border hover:border-primary transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Avatar className="size-full">

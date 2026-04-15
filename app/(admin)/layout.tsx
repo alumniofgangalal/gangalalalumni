@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (session.user?.role !== "admin" && session.user?.role !== "superadmin") redirect("/dashboard");
 
   return (
-    <SessionProvider>
+    <SessionProvider session={session}>
       <Navbar />
       <div className="flex min-h-[calc(100vh-4rem)] flex-col md:flex-row">
         <DashboardSidebar />

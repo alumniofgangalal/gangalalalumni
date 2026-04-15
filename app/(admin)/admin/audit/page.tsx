@@ -47,49 +47,95 @@ export default async function AuditLogPage() {
           description={<I18nText id="adminPages.actionsAppearHere" fallback="Actions from this point forward will appear here." />}
         />
       ) : (
-        <div className="-mx-1 overflow-x-auto rounded-xl border">
-          <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-muted/50 border-b">
-              <tr>
-                <th className="sticky left-0 z-10 bg-muted/50 px-4 py-3 text-left font-medium backdrop-blur-sm">
-                  <I18nText id="adminPages.admin" fallback="Admin" />
-                </th>
-                <th className="px-4 py-3 text-left font-medium">
-                  <I18nText id="adminPages.action" fallback="Action" />
-                </th>
-                <th className="px-4 py-3 text-left font-medium hidden sm:table-cell">
-                  <I18nText id="adminPages.target" fallback="Target" />
-                </th>
-                <th className="px-4 py-3 text-left font-medium hidden md:table-cell">
-                  <I18nText id="adminPages.reason" fallback="Reason" />
-                </th>
-                <th className="px-4 py-3 text-left font-medium">
-                  <I18nText id="adminPages.time" fallback="Time" />
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {rows.map((log) => (
-                <tr key={log._id} className="hover:bg-muted/20">
-                  <td className="sticky left-0 z-10 bg-card px-4 py-3 text-xs text-muted-foreground backdrop-blur-sm">
+        <div className="space-y-3">
+          <div className="grid gap-3 md:hidden">
+            {rows.map((log) => (
+              <article key={log._id} className="rounded-xl border bg-card p-3">
+                <div className="mb-2 min-w-0">
+                  <p className="text-xs text-muted-foreground">
+                    <I18nText id="adminPages.admin" fallback="Admin" />
+                  </p>
+                  <p className="truncate text-sm font-medium">
                     {log.adminId?.name ?? <I18nText id="adminPages.system" fallback="System" />}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant="secondary" className="capitalize">
+                  </p>
+                </div>
+
+                <div className="space-y-1.5 text-xs">
+                  <p className="text-muted-foreground">
+                    <span className="font-medium">
+                      <I18nText id="adminPages.action" fallback="Action" />
+                    </span>
+                    {" : "}
+                    <Badge className="ml-1 border border-primary/35 bg-primary/15 px-2 py-0.5 text-[11px] font-semibold capitalize text-primary">
                       {log.action}
                     </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground hidden sm:table-cell">
+                  </p>
+                  <p className="text-muted-foreground">
+                    <span className="font-medium">
+                      <I18nText id="adminPages.target" fallback="Target" />
+                    </span>
+                    {" : "}
                     {log.targetUserId?.name ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground hidden md:table-cell max-w-xs truncate">
+                  </p>
+                  <p className="text-muted-foreground break-words">
+                    <span className="font-medium">
+                      <I18nText id="adminPages.reason" fallback="Reason" />
+                    </span>
+                    {" : "}
                     {log.reason ?? "—"}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(log.timestamp)}</td>
+                  </p>
+                  <p className="text-muted-foreground">
+                    <span className="font-medium">
+                      <I18nText id="adminPages.time" fallback="Time" />
+                    </span>
+                    {" : "}
+                    {formatDate(log.timestamp)}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="-mx-1 hidden overflow-x-auto rounded-xl border md:block">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="bg-muted/50 border-b">
+                <tr>
+                  <th className="sticky left-0 z-10 bg-muted/50 px-4 py-3 text-left font-medium backdrop-blur-sm">
+                    <I18nText id="adminPages.admin" fallback="Admin" />
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    <I18nText id="adminPages.action" fallback="Action" />
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    <I18nText id="adminPages.target" fallback="Target" />
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    <I18nText id="adminPages.reason" fallback="Reason" />
+                  </th>
+                  <th className="px-4 py-3 text-left font-medium">
+                    <I18nText id="adminPages.time" fallback="Time" />
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y">
+                {rows.map((log) => (
+                  <tr key={log._id} className="hover:bg-muted/20">
+                    <td className="sticky left-0 z-10 bg-card px-4 py-3 text-xs text-muted-foreground backdrop-blur-sm">
+                      {log.adminId?.name ?? <I18nText id="adminPages.system" fallback="System" />}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge variant="secondary" className="capitalize">
+                        {log.action}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{log.targetUserId?.name ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground max-w-xs truncate">{log.reason ?? "—"}</td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground">{formatDate(log.timestamp)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </PageShell>

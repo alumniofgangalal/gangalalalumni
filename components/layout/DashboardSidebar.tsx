@@ -177,7 +177,7 @@ export function DashboardSidebar() {
   const isActive = (href: string) => pathIsActive(pathname, href);
 
   return (
-    <div className="w-full shrink-0 md:w-56 md:min-h-[calc(100vh-4rem)] md:border-r md:bg-muted/20">
+    <div className="w-full shrink-0 md:sticky md:top-16 md:h-[calc(100vh-4rem)] md:w-56 md:self-start md:border-r md:bg-muted/20">
       <div className="flex h-14 items-center gap-3 border-b bg-muted/30 px-4 md:hidden">
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetTrigger className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground hover:bg-accent">
@@ -216,7 +216,7 @@ export function DashboardSidebar() {
         <span className="truncate text-sm font-medium text-muted-foreground">{messages.dashboard.navigation}</span>
       </div>
 
-      <aside className="hidden md:flex min-h-[calc(100vh-4rem)] w-56 flex-col gap-1 border-0 bg-transparent p-4">
+      <aside className="hidden md:flex h-full w-56 flex-col gap-1 overflow-y-auto border-0 bg-transparent p-4">
         <div className="mb-4">
           <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{messages.dashboard.member}</p>
           {memberLinks.map(({ href, icon: Icon, key }) => (

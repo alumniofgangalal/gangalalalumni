@@ -11,7 +11,7 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   if (session.user?.status === "rejected" || session.user?.status === "banned") redirect("/access-denied");
 
   return (
-    <SessionProvider>
+    <SessionProvider session={session}>
       <Navbar />
       <div className="flex min-h-[calc(100vh-4rem)] flex-col md:flex-row">
         <DashboardSidebar />
