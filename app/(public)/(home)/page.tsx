@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { I18nText } from "@/components/i18n/I18nText";
-export const revalidate = 60;
+export const revalidate = 300;
 
 interface ArticleDoc {
   _id: string;

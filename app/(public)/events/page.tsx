@@ -5,7 +5,7 @@ import { EventsClient } from "./EventsClient";
 import { getEventsListing } from "@/lib/server/public-listings";
 
 export const metadata: Metadata = { title: "Events" };
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function EventsPage() {
   let initialEvents: unknown[] = [];

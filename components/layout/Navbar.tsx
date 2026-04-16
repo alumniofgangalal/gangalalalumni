@@ -47,15 +47,16 @@ function JobsCountBadge({ count }: { count: number }) {
   );
 }
 
-export function Navbar() {
+export function Navbar({ initialActiveJobsCount = null }: { initialActiveJobsCount?: number | null }) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeJobsCount, setActiveJobsCount] = useState<number | null>(null);
+  const [activeJobsCount, setActiveJobsCount] = useState<number | null>(initialActiveJobsCount);
   const { messages } = useI18n();
 
   useEffect(() => {
+    if (initialActiveJobsCount != null) return;
     let cancelled = false;
     (async () => {
       try {
@@ -71,7 +72,7 @@ export function Navbar() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [initialActiveJobsCount]);
 
   const navClass = (href: string) =>
     cn(

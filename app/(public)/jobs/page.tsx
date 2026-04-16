@@ -5,7 +5,7 @@ import { PageListingShell } from "@/components/layout/PageListingShell";
 import { getJobsListing } from "@/lib/server/public-listings";
 
 export const metadata: Metadata = { title: "Jobs" };
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function JobsPage() {
   let initialJobs: unknown[] = [];

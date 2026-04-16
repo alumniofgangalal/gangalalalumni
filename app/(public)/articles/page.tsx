@@ -5,7 +5,7 @@ import { PageListingShell } from "@/components/layout/PageListingShell";
 import { getArticlesListing } from "@/lib/server/public-listings";
 
 export const metadata: Metadata = { title: "Articles" };
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function ArticlesPage() {
   let initialArticles: unknown[] = [];

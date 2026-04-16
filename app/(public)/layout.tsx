@@ -3,11 +3,14 @@ import { Footer } from "@/components/layout/Footer";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SessionProvider } from "@/components/layout/SessionProvider";
 import { ChatbotWidget } from "@/components/chatbot/ChatbotWidget";
+import { countActivePublishedJobs } from "@/lib/server/public-listings";
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const activeJobsCount = await countActivePublishedJobs();
+
   return (
     <SessionProvider>
-      <Navbar />
+      <Navbar initialActiveJobsCount={activeJobsCount} />
       <main className="pb-16 md:pb-0">{children}</main>
       <Footer />
       <MobileBottomNav />

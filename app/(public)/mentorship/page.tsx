@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Mentorship",
   description: "Connect with alumni mentors by email.",
 };
-export const revalidate = 60;
+export const revalidate = 300;
 
 interface UserDoc {
   _id: string;

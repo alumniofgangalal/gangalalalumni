@@ -5,7 +5,7 @@ import { PageShell } from "@/components/layout/Page";
 import { PageListingShell } from "@/components/layout/PageListingShell";
 import { GalleryClient, type GalleryAlbum } from "./GalleryClient";
 export const metadata: Metadata = { title: "Gallery" };
-export const revalidate = 60;
+export const revalidate = 300;
 
 export default async function GalleryPage() {
   let albums: GalleryAlbum[] = [];
