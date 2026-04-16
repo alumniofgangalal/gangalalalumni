@@ -116,6 +116,7 @@ export function MemberPublicProfile({
     : "";
   const imgLargeSrcSet = imgLarge1x && imgLarge2x ? `${imgLarge1x} 1x, ${imgLarge2x} 2x` : undefined;
   const mailHref = `mailto:${member.email}?subject=${encodeURIComponent(`Alumni network — message for ${member.name}`)}`;
+  const canContact = isLoggedIn && Boolean(member.email?.trim());
 
   const locationLine = [p.city, p.country].filter(Boolean).join(", ");
   const hasDetails =
@@ -194,7 +195,7 @@ export function MemberPublicProfile({
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                {isLoggedIn ? (
+                {canContact ? (
                   <a href={mailHref} className={cn(buttonVariants({ size: "default" }), "inline-flex gap-2")}>
                     <Mail className="size-4" aria-hidden />
                     Email
@@ -273,7 +274,7 @@ export function MemberPublicProfile({
                       ))}
                     </div>
                   ) : null}
-                  {isLoggedIn ? (
+                  {canContact ? (
                     <a href={mailHref} className={cn(buttonVariants({ size: "default" }), "inline-flex w-full gap-2 sm:w-auto")}>
                       <Mail className="size-4" aria-hidden />
                       Email {member.name.split(" ")[0] ?? member.name}
@@ -335,13 +336,13 @@ export function MemberPublicProfile({
                     {p.company ? <DetailRow icon={Building2} label="Company" value={p.company} /> : null}
                     {locationLine ? <DetailRow icon={MapPin} label="Location" value={locationLine} /> : null}
                     {p.permanentAddress ? <DetailRow icon={MapPin} label="Address" value={p.permanentAddress} /> : null}
-                    {isLoggedIn && p.phone ? <DetailRow icon={Phone} label="Phone" value={p.phone} /> : null}
+                    {canContact && p.phone ? <DetailRow icon={Phone} label="Phone" value={p.phone} /> : null}
                   </div>
                 ) : (
                   <p className="py-6 text-center text-sm text-muted-foreground">No extra details listed.</p>
                 )}
 
-                {isLoggedIn ? (
+                {canContact ? (
                   <div className="pt-4">
                     <p className="text-xs text-muted-foreground sm:text-sm">Contact</p>
                     <a

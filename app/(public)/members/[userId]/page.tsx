@@ -3,11 +3,11 @@ import mongoose from "mongoose";
 import connectDB from "@/lib/db";
 import User from "@/lib/models/User";
 import Article from "@/lib/models/Article";
-import { auth } from "@/lib/auth";
-import { MemberPublicProfile, type PublicMemberData, type PublicMemberArticle } from "@/components/members/MemberPublicProfile";
+import { MemberProfileClient } from "@/components/members/MemberProfileClient";
+import type { PublicMemberData, PublicMemberArticle } from "@/components/members/MemberPublicProfile";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
 export async function generateMetadata({ params }: { params: Promise<{ userId: string }> }): Promise<Metadata> {
   const { userId } = await params;
@@ -31,12 +31,9 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     notFound();
   }
 
-  const session = await auth();
-
+  await connectDB();
   const raw = await User.findOne({ _id: userId, status: "approved" })
-    .select(
-      "name email image profile availableForMentorship mentorshipBio mentorshipSkills createdAt"
-    )
+    .select("name image profile availableForMentorship mentorshipBio mentorshipSkills createdAt")
     .lean();
 
   if (!raw || !raw._id) {
@@ -48,7 +45,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   const member: PublicMemberData = {
     id: String(raw._id),
     name: String(raw.name ?? "Member"),
-    email: String(raw.email ?? ""),
+    email: "",
     image: typeof raw.image === "string" ? raw.image : undefined,
     joinedAt: (raw.createdAt as Date)?.toISOString?.() ?? new Date().toISOString(),
     profile: {
@@ -62,7 +59,6 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
       country: profile.country,
       linkedin: profile.linkedin,
       facebook: profile.facebook,
-      phone: profile.phone,
     },
     availableForMentorship: Boolean(raw.availableForMentorship),
     mentorshipBio: typeof raw.mentorshipBio === "string" ? raw.mentorshipBio : undefined,
@@ -71,16 +67,12 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
       : [],
   };
 
-  const articleFilter: Record<string, unknown> = {
+  const articlesRaw = await Article.find({
     authorId: raw._id,
     status: "published",
     deletedAt: null,
-  };
-  if (!session?.user) {
-    articleFilter.acl = "public";
-  }
-
-  const articlesRaw = await Article.find(articleFilter)
+    acl: "public",
+  })
     .sort({ createdAt: -1 })
     .limit(12)
     .select("title slug excerpt coverImage tags readTime createdAt")
@@ -96,5 +88,5 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
     createdAt: (a.createdAt as Date)?.toISOString?.() ?? new Date().toISOString(),
   }));
 
-  return <MemberPublicProfile member={member} articles={articles} isLoggedIn={!!session?.user} />;
+  return <MemberProfileClient userId={member.id} publicMember={member} publicArticles={articles} />;
 }
